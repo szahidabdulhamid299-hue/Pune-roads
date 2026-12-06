@@ -1,111 +1,48 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PuneRoads - Pune Ke Sadak Report Karo</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://cdn.tailwindcss.com"></script>
-<style>#map{height:420px;border-radius:16px} .leaflet-container{font-family:inherit}</style>
-</head>
-<body class="bg-slate-50 text-slate-900">
-<header class="bg-slate-900 text-white p-4 sticky top-0 z-50">
-<div class="max-w-6xl mx-auto flex justify-between items-center">
-<h1 class="text-xl font-black">📍 Pune<span class="text-orange-400">Roads</span></h1>
-<a href="#report" class="bg-orange-500 px-4 py-2 rounded-full text-sm font-bold">+ Report Karo</a>
-</div>
-<p class="max-w-6xl mx-auto text-xs text-slate-300 mt-1">Pune ki kharab sadak, gaddha, paani - sab yaha report karo. PMC tak pahuchega.</p>
-</header>
-
-<main class="max-w-6xl mx-auto p-4 space-y-4">
-<div class="grid grid-cols-3 gap-3 text-center">
-<div class="bg-white p-3 rounded-2xl shadow"><p class="text-2xl font-black" id="totalCount">0</p><p class="text-xs">Total Reports</p></div>
-<div class="bg-white p-3 rounded-2xl shadow"><p class="text-2xl font-black text-red-500" id="openCount">0</p><p class="text-xs">Abhi Khule</p></div>
-<div class="bg-white p-3 rounded-2xl shadow"><p class="text-2xl font-black text-green-600" id="fixedCount">0</p><p class="text-xs">Fix Ho Gaye</p></div>
-</div>
-
-<div class="flex gap-2 overflow-x-auto pb-1">
-<button onclick="filterList('all')" class="filterBtn bg-slate-900 text-white px-4 py-2 rounded-full text-sm whitespace-nowrap">Sab</button>
-<button onclick="filterList('Pothole')" class="filterBtn bg-white px-4 py-2 rounded-full text-sm whitespace-nowrap">🕳️ Gaddha</button>
-<button onclick="filterList('Waterlogging')" class="filterBtn bg-white px-4 py-2 rounded-full text-sm whitespace-nowrap">💧 Paani</button>
-<button onclick="filterList('Broken Road')" class="filterBtn bg-white px-4 py-2 rounded-full text-sm whitespace-nowrap">🚧 Tooti Sadak</button>
-<button onclick="filterList('Street Light')" class="filterBtn bg-white px-4 py-2 rounded-full text-sm whitespace-nowrap">💡 Light</button>
-</div>
-
-<div id="map" class="shadow border"></div>
-<p class="text-xs text-center text-slate-500">Map pe click karo to location select hogi. Pune - Baner, Wakad, Hinjewadi, Hadapsar, Katraj sab cover hai.</p>
-
-<div id="report" class="bg-white p-4 rounded-2xl shadow">
-<h2 class="font-black text-lg">Nayi Report Karo</h2>
-<input id="title" placeholder="Ex: Baner Road pe bada gaddha" class="w-full border p-3 rounded-xl mt-3" />
-<select id="type" class="w-full border p-3 rounded-xl mt-2"><option>Pothole</option><option>Waterlogging</option><option>Broken Road</option><option>Street Light</option><option>Other</option></select>
-<select id="area" class="w-full border p-3 rounded-xl mt-2"><option>Baner</option><option>Wakad</option><option>Hinjewadi</option><option>Hadapsar</option><option>Katraj</option><option>Kothrud</option><option>Viman Nagar</option><option>Other - Pune</option></select>
-<textarea id="desc" placeholder="Thoda detail likho - kitna bada hai, kab se hai?" class="w-full border p-3 rounded-xl mt-2"></textarea>
-<input id="photo" type="file" accept="image/*" class="w-full mt-2 text-sm" />
-<p id="locText" class="text-xs mt-2 text-blue-600">📍 Location: Map pe click karke select karo (Default: Baner, Pune)</p>
-<button onclick="submitReport()" class="w-full bg-orange-500 text-white font-bold p-3 rounded-xl mt-3">Report Submit Karo →</button>
-<p class="text-[11px] text-center mt-2 text-slate-400">Report submit karte hi list me aa jayegi. Photo phone me hi rehti hai.</p>
-</div>
-
-<h2 class="font-black text-lg pt-2">Recent Reports</h2>
-<div id="list" class="space-y-3"></div>
-</main>
-<footer class="text-center text-xs text-slate-400 p-6">Made for Pune ❤️ | PuneRoads - Citizen Reporting</footer>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pune Roads</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>body{font-family:Arial;margin:0;background:#f2f2f2}header{background:#111;color:#fff;padding:15px}header h2{margin:0}button{background:#111;color:#fff;border:0;padding:10px 15px;border-radius:8px}input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}#map{height:350px;width:100%;background:#ddd}.card{background:#fff;margin:10px;padding:12px;border-radius:10px}#formBox{display:none;background:#fff;margin:10px;padding:12px;border-radius:10px}</style>
+</head>
+<body>
+<header><h2>🚧 Pune Roads</h2><p id="count">0 reports</p></header>
+<div id="map"></div>
+<div style="padding:10px"><button onclick="openForm()">+ Report Karo</button></div>
+<div id="formBox">
+<input id="title" placeholder="Title likho - jaise Baner Road kharab hai">
+<select id="type"><option>Pothole</option><option>Traffic Jam</option><option>Road Work</option><option>Water Logging</option></select>
+<textarea id="desc" placeholder="Details likho"></textarea>
+<button onclick="submitReport()">Submit Report</button>
+<button onclick="closeForm()">Band Karo</button>
+</div>
+<div id="list"></div>
 <script>
-let map = L.map('map').setView([18.5679, 73.7700], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-let selLat=18.5679, selLng=73.7700, marker=L.marker([selLat,selLng]).addTo(map).bindPopup("Selected Location - Baner").openPopup();
-map.on('click', e=>{ selLat=e.latlng.lat; selLng=e.latlng.lng; marker.setLatLng(e.latlng); document.getElementById('locText').innerText=`📍 Location: ${selLat.toFixed(4)}, ${selLng.toFixed(4)} - Map se select hui`; });
-let reports = JSON.parse(localStorage.getItem('puneReports')||'[]');
-if(reports.length===0){ reports=[
-{title:"Baner Road pe bada gaddha",type:"Pothole",area:"Baner",desc:"Bike walo ke liye bahut khatarnak hai, 2 din se hai.",time:"2 ghante pehle",status:"Open",lat:18.5679,lng:73.77},
-{title:"Hinjewadi Phase 2 me paani bhara",type:"Waterlogging",area:"Hinjewadi",desc:"Barish ke baad poora road paani me hai.",time:"5 ghante pehle",status:"Open",lat:18.59,lng:73.73},
-{title:"Katraj chowk light band",type:"Street Light",area:"Katraj",desc:"Raat me andhera rehta hai.",time:"1 din pehle",status:"Fixed",lat:18.45,lng:73.85}
-]; save(); }
-let currentFilter='all';
-function save(){ localStorage.setItem('puneReports', JSON.stringify(reports)); }
+var map = L.map('map').setView([18.5204,73.8567],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+var selLat=18.5204, selLng=73.8567;
+var marker = L.marker([selLat,selLng]).addTo(map);
+map.on('click',function(e){ selLat=e.latlng.lat; selLng=e.latlng.lng; marker.setLatLng(e.latlng); });
+var reports = JSON.parse(localStorage.getItem('reports')||'[]');
+function save(){ localStorage.setItem('reports',JSON.stringify(reports)); }
 function render(){
-let filtered = reports.filter(r=> currentFilter==='all' || r.type===currentFilter);
-document.getElementById('totalCount').innerText=reports.length;
-document.getElementById('openCount').innerText=reports.filter(r=>r.status==='Open').length;
-document.getElementById('fixedCount').innerText=reports.filter(r=>r.status==='Fixed').length;
-document.getElementById('list').innerHTML = filtered.map((r,i)=>`
-<div class="bg-white p-4 rounded-2xl shadow flex justify-between gap-3">
-<div><span class="text-[11px] px-2 py-1 rounded-full ${r.status==='Fixed'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}">${r.status}</span>
-<h3 class="font-bold mt-2">${r.title}</h3><p class="text-sm text-slate-500">${r.type} • ${r.area} • ${r.time}</p><p class="text-sm mt-1">${r.desc}</p>
-<button onclick="toggleStatus(${reports.indexOf(r)})" class="text-xs mt-2 underline text-blue-600">${r.status==='Open'?'✅ Fixed Mark Karo':'↩️ Open Karo'}</button></div>
-<div class="text-2xl">${r.type==='Pothole'?'🕳️':r.type==='Waterlogging'?'💧':r.type==='Street Light'?'💡':'🚧'}</div></div>`).join('') || '<p class="text-center text-slate-400 p-4 bg-white rounded-2xl">Is category me abhi koi report nahi hai.</p>';
+document.getElementById('count').innerText = reports.length + ' reports';
+document.getElementById('list').innerHTML = reports.map(function(r){ return '<div class="card"><b>'+r.title+'</b><br>'+r.type+'<br>'+r.desc+'</div>'; }).join('');
 }
-function filterList(t){ currentFilter=t; render(); }
-function toggleStatus(idx){ reports[idx].status = reports[idx].status==='Open'?'Fixed':'Open'; save(); render(); }
+function openForm(){ document.getElementById('formBox').style.display='block'; }
+function closeForm(){ document.getElementById('formBox').style.display='none'; }
 function submitReport(){
-  let t=document.getElementById('title').value;
-  if(!t){ alert('Pehle title likho - kaha gaddha hai?'); return; }
-  let type=document.getElementById('type').value;
-  let area=document.getElementById('area').value;
-  let desc=document.getElementById('desc').value;
-
-  // 1. Pehle waala kaam - list me dikhana
-  reports.unshift({title:t,type:type});
-  save(); render();
-  document.getElementById('title').value='';
-
-  // 2. NAYA KAAM - Email bhejna
-  fetch('https://formsubmit.co/ajax/szahidabdulhamid299@gmail.com', {
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body: JSON.stringify({
-      title: 'NEW ROAD REPORT - ' + t,
-      type: type,
-      area: area,
-      description: desc,
-      location: 'Lat: ' + selLat + ', Lng: ' + selLng,
-      _subject: 'Pune Roads - Nayi Report: ' + t,
-      _template: 'table'
-    })
-  })
-  .then(()=>{ alert('Ho gaya! Teri report add ho gayi aur PMC ko bhejne ke liye Admin ko mail chala gaya.'); })
-  .catch(()=>{ alert('Ho gaya! Report add ho gayi.'); });
+var t=document.getElementById('title').value;
+var ty=document.getElementById('type').value;
+var d=document.getElementById('desc').value;
+if(!t){ alert('Title likho'); return; }
+var newR={title:t,type:ty,desc:d,lat:selLat,lng:selLng};
+reports.unshift(newR); save(); render(); closeForm();
+fetch('https://formsubmit.co/ajax/szahidabdulhamid299@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'NEW ROAD REPORT',message:'Title: '+t+' | Type: '+ty+' | Details: '+d+' | Location: https://maps.google.com/?q='+selLat+','+selLng})}).then(function(){ alert('Ho gaya! Report add ho gayi'); }).catch(function(){ alert('Ho gaya! Report add ho gayi'); });
 }
+render();
+</script>
+</body>
+</html>

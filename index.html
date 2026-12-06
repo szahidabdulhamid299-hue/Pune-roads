@@ -81,13 +81,31 @@ document.getElementById('list').innerHTML = filtered.map((r,i)=>`
 function filterList(t){ currentFilter=t; render(); }
 function toggleStatus(idx){ reports[idx].status = reports[idx].status==='Open'?'Fixed':'Open'; save(); render(); }
 function submitReport(){
-let t=document.getElementById('title').value.trim();
-if(!t){ alert('Pehle title likho - kaha gaddha hai?'); return; }
-reports.unshift({title:t,type:document.getElementById('type').value,area:document.getElementById('area').value,desc:document.getElementById('desc').value||'Detail nahi diya.',time:'Abhi abhi',status:'Open',lat:selLat,lng:selLng});
-save(); render(); document.getElementById('title').value=''; document.getElementById('desc').value='';
-alert('Ho gaya! Teri report add ho gayi. ✅'); window.scrollTo({top:0,behavior:'smooth'});
+  let t=document.getElementById('title').value;
+  if(!t){ alert('Pehle title likho - kaha gaddha hai?'); return; }
+  let type=document.getElementById('type').value;
+  let area=document.getElementById('area').value;
+  let desc=document.getElementById('desc').value;
+
+  // 1. Pehle waala kaam - list me dikhana
+  reports.unshift({title:t,type:type});
+  save(); render();
+  document.getElementById('title').value='';
+
+  // 2. NAYA KAAM - Email bhejna
+  fetch('https://formsubmit.co/ajax/TUMHARA-EMAIL-YAHA', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body: JSON.stringify({
+      title: 'NEW ROAD REPORT - ' + t,
+      type: type,
+      area: area,
+      description: desc,
+      location: 'Lat: ' + selLat + ', Lng: ' + selLng,
+      _subject: 'Pune Roads - Nayi Report: ' + t,
+      _template: 'table'
+    })
+  })
+  .then(()=>{ alert('Ho gaya! Teri report add ho gayi aur PMC ko bhejne ke liye Admin ko mail chala gaya.'); })
+  .catch(()=>{ alert('Ho gaya! Report add ho gayi.'); });
 }
-render();
-</script>
-</body>
-  </html>
